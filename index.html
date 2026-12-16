@@ -3,49 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calendário Acadêmico</title>
+  <title>Calendário Acadêmico — Portal Universitário</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="container">
-    <header class="cal-header">
-      <div>
-        <h1>Calendário Acadêmico</h1>
-        <p class="subtitle">Datas letivas, avaliações e feriados</p>
+  <header class="portal-banner">
+    <div class="portal-banner-inner">
+      <div class="brand-block">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <span class="portal-eyebrow">Portal Acadêmico</span>
+          <h1>Calendário Acadêmico</h1>
+          <p class="subtitle">Acompanhe datas letivas, avaliações, feriados e eventos institucionais</p>
+        </div>
       </div>
-      <div class="nav-controls">
-        <button id="prev-month" aria-label="Mês anterior">&#10094;</button>
-        <h2 id="month-year"></h2>
-        <button id="next-month" aria-label="Próximo mês">&#10095;</button>
-        <button id="today-btn" class="btn-today">Hoje</button>
-      </div>
-    </header>
 
-    <div class="legend">
-      <span class="badge letivo">Início/Fim Letivo</span>
-      <span class="badge prova">Avaliações</span>
-      <span class="badge feriado">Feriado / Recesso</span>
-      <span class="badge evento">Evento Acadêmico</span>
+      <div class="banner-date-chip" aria-label="Data atual">
+        <span class="chip-label">Hoje</span>
+        <strong id="today-display">--</strong>
+      </div>
     </div>
+  </header>
 
-    <section class="calendar-wrapper">
-      <div class="weekdays">
-        <div>Dom</div>
-        <div>Seg</div>
-        <div>Ter</div>
-        <div>Qua</div>
-        <div>Qui</div>
-        <div>Sex</div>
-        <div>Sáb</div>
-      </div>
-      <div id="calendar-days" class="days-grid"></div>
+  <main class="page-wrapper">
+    <!-- Resumo rápido do mês -->
+    <section class="summary-grid" aria-label="Resumo rápido do calendário">
+      <article class="summary-card">
+        <span class="summary-label">Eventos no mês exibido</span>
+        <div class="summary-value-row">
+          <strong id="summary-month-count" class="summary-number">0</strong>
+          <span id="summary-month-label" class="summary-meta">--</span>
+        </div>
+      </article>
+
+      <article class="summary-card summary-card-interactive" id="next-event-card" tabindex="0" role="button" aria-label="Ir para o próximo evento acadêmico">
+        <span class="summary-label">Próximo evento</span>
+        <strong id="summary-next-title" class="summary-highlight">Nenhum evento futuro</strong>
+        <span id="summary-next-meta" class="summary-meta">--</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">Distribuição no mês</span>
+        <div id="summary-breakdown" class="summary-breakdown"></div>
+      </article>
     </section>
 
-    <section class="events-panel">
-      <h3>Eventos neste mês</h3>
-      <ul id="month-events-list"></ul>
-    </section>
+    <!-- Área principal: Calendário + Painel lateral -->
+    <div class="workspace-grid">
+      <section class="card calendar-card" aria-label="Calendário mensal">
+        <div class="cal-toolbar">
+          <div class="month-nav">
+            <button id="prev-month" class="icon-btn" type="button" aria-label="Mês anterior">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <h2 id="month-year"></h2>
+            <button id="next-month" class="icon-btn" type="button" aria-label="Próximo mês">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <button id="today-btn" class="btn-today" type="button">Voltar para hoje</button>
+        </div>
+
+        <!-- Filtros clicáveis por categoria -->
+        <div class="filter-bar" role="group" aria-label="Filtrar eventos por categoria">
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
+            <span class="filter-dot all"></span>
+            Todos
+          </button>
+          <button type="button" class="filter-btn" data-filter="letivo" aria-pressed="false">
+            <span class="filter-dot letivo"></span>
+            Início/Fim Letivo
+          </button>
+          <button type="button" class="filter-btn" data-filter="prova" aria-pressed="false">
+            <span class="filter-dot prova"></span>
+            Avaliações
+          </button>
+          <button type="button" class="filter-btn" data-filter="feriado" aria-pressed="false">
+            <span class="filter-dot feriado"></span>
+            Feriado / Recesso
+          </button>
+          <button type="button" class="filter-btn" data-filter="evento" aria-pressed="false">
+            <span class="filter-dot evento"></span>
+            Evento Acadêmico
+          </button>
+        </div>
+
+        <div class="calendar-wrapper">
+          <div class="weekdays" aria-hidden="true">
+            <div class="weekend">Dom</div>
+            <div>Seg</div>
+            <div>Ter</div>
+            <div>Qua</div>
+            <div>Qui</div>
+            <div>Sex</div>
+            <div class="weekend">Sáb</div>
+          </div>
+          <div id="calendar-days" class="days-grid" role="grid" aria-label="Dias do mês"></div>
+        </div>
+      </section>
+
+      <!-- Painel lateral: Detalhes do dia selecionado + Lista de eventos do mês -->
+      <aside class="side-panel">
+        <section class="card day-detail-card" aria-live="polite">
+          <div class="panel-header">
+            <div>
+              <span class="panel-eyebrow">Data selecionada</span>
+              <h3 id="selected-date-title">Selecione um dia</h3>
+            </div>
+            <span id="selected-date-badge" class="today-tag" hidden>Hoje</span>
+          </div>
+          <div id="selected-day-events" class="selected-day-events"></div>
+        </section>
+
+        <section class="card events-panel">
+          <div class="panel-header">
+            <h3>Eventos neste mês</h3>
+            <span id="month-events-count" class="count-pill">0</span>
+          </div>
+          <ul id="month-events-list"></ul>
+        </section>
+      </aside>
+    </div>
   </main>
+
+  <footer class="portal-footer">
+    <p>Calendário Acadêmico • Clique em qualquer dia para visualizar os detalhes da data</p>
+  </footer>
 
   <script src="script.js"></script>
 </body>
