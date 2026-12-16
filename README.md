@@ -1,20 +1,20 @@
-# Calendário Acadêmico
+# Calendário Acadêmico — Portal Universitário
 
-Aplicação web estática, leve e responsiva para visualização de **datas letivas, avaliações, feriados/recessos e eventos acadêmicos**, desenvolvida com HTML, CSS e JavaScript puro (sem dependências externas).
+Aplicação web estática, moderna e responsiva com visual institucional de **Portal Universitário** para consulta de **datas letivas, avaliações, feriados/recessos e eventos acadêmicos**, desenvolvida com HTML, CSS e JavaScript puro (sem dependências de build).
 
 ---
 
 ## Funcionalidades
 
-- **Navegação mensal:** avance para o próximo mês (`❯`), volte ao mês anterior (`❮`) ou retorne rapidamente à data atual com o botão **Hoje**.
-- **Destaque do dia atual:** a data de hoje é destacada automaticamente na grade do calendário.
-- **Categorização por cores:** legenda visual com 4 categorias acadêmicas:
-  - **Início/Fim Letivo** (`letivo` — verde)
-  - **Avaliações** (`prova` — vermelho)
-  - **Feriado / Recesso** (`feriado` — laranja)
-  - **Evento Acadêmico** (`evento` — roxo)
-- **Painel de eventos do mês:** lista cronológica detalhada abaixo do calendário com todos os eventos cadastrados para o mês exibido.
-- **Layout responsivo:** em telas maiores exibe o título dos eventos diretamente nas células (com texto completo ao passar o mouse); em celulares compacta a visualização em indicadores coloridos.
+- **Visual Institucional (Portal Universitário):** cabeçalho em azul-marinho com destaque dourado, tipografia moderna (`Plus Jakarta Sans` + `Inter`), cartões limpos, layout em duas colunas no desktop e exibição do **título completo dos eventos** dentro das células com quebra de linha automática.
+- **Resumo Rápido no Topo:**
+  - Contador de eventos no mês exibido (respeitando o filtro ativo).
+  - Card interativo de **Próximo Evento** (mostra quantos dias faltam e, ao clicar, navega diretamente para o mês e seleciona a data do evento).
+  - Distribuição rápida de eventos por categoria no mês.
+- **Filtros Clicáveis por Categoria:** filtre instantaneamente a grade e o painel lateral por **Todos**, **Início/Fim Letivo**, **Avaliações**, **Feriado / Recesso** ou **Evento Acadêmico**.
+- **Detalhes da Data Selecionada:** clique em qualquer dia do calendário (ou em qualquer item da lista mensal) para destacar a data e visualizar os detalhes completos no painel lateral.
+- **Navegação Mensal:** botões de mês anterior/próximo e atalho **Voltar para hoje**.
+- **Responsivo para Celular:** barra de filtros com rolagem horizontal suave e eventos compactados em marcadores coloridos abaixo do número do dia.
 
 ---
 
@@ -22,10 +22,11 @@ Aplicação web estática, leve e responsiva para visualização de **datas leti
 
 ```text
 calendario-academico/
-├── index.html             # Estrutura HTML da página
-├── style.css              # Estilização, cores das categorias e responsividade
-├── script.js              # Dados dos eventos e lógica de renderização/navegação
+├── index.html             # Estrutura HTML do portal, resumo, grade e painel lateral
+├── style.css              # Design institucional, variáveis de cores e responsividade
+├── script.js              # Eventos, filtros, resumo rápido e seleção interativa de dias
 ├── README.md              # Instruções de uso e publicação
+├── imagens/               # Pasta opcional para a imagem de banner do topo (ex.: banner.jpg)
 └── docs/
     └── DOCUMENTACAO.md    # Documentação técnica passo a passo de todo o código
 ```
@@ -36,23 +37,23 @@ calendario-academico/
 
 ### 1. Executar localmente
 
-Como o projeto não utiliza bibliotecas externas nem etapa de build, basta:
+Por ser uma aplicação estática (sem etapa de compilação):
 
-1. Baixar ou clonar este repositório.
-2. Abrir o arquivo `index.html` diretamente no navegador (duplo clique) **ou** usar uma extensão como o **Live Server** no VS Code.
+1. Baixe ou clone este repositório.
+2. Abra o arquivo `index.html` diretamente no navegador (duplo clique) **ou** utilize uma extensão como o **Live Server** no VS Code.
 
-### 2. Navegar na interface
+### 2. Interagir com o calendário
 
-- Clique em **`❮`** ou **`❯`** no topo direito para alternar entre os meses.
-- Clique em **`Hoje`** para voltar imediatamente ao mês atual.
-- Passe o mouse sobre um evento na grade (desktop) para ver o título completo.
-- Consulte a seção **"Eventos neste mês"** na parte inferior para ler a lista ordenada por dia.
+- Use as setas **`‹`** e **`›`** para mudar de mês ou clique em **`Voltar para hoje`**.
+- Clique nos botões de categoria (**Todos**, **Início/Fim Letivo**, **Avaliações**, **Feriado / Recesso**, **Evento Acadêmico**) para filtrar a visualização.
+- Clique em **qualquer dia da grade** ou em um **evento da lista mensal** para inspecionar os detalhes no card **Data selecionada**.
+- Clique no card **Próximo evento** (no topo) para ir diretamente ao próximo compromisso acadêmico.
 
 ---
 
 ## Como Cadastrar ou Editar Eventos
 
-Todos os eventos são configurados diretamente no início do arquivo `script.js`, no array `eventosAcademicos`:
+A manutenção continua simples: para adicionar, alterar ou remover qualquer data, basta editar a constante `eventosAcademicos` no início do arquivo `script.js`. A grade, os filtros, o resumo rápido, o próximo evento, os detalhes do dia e a lista mensal são atualizados automaticamente a partir dessa única lista:
 
 ```js
 const eventosAcademicos = [
@@ -65,22 +66,42 @@ const eventosAcademicos = [
 ];
 ```
 
-Para adicionar um novo evento, inclua um novo objeto no array seguindo o padrão:
+### Formato de cada evento
 
 | Propriedade | Obrigatório | Formato / Valores aceitos | Exemplo |
 | :--- | :---: | :--- | :--- |
 | `data` | Sim | `AAAA-MM-DD` (com zero à esquerda em mês e dia) | `"2027-03-08"` |
-| `titulo` | Sim | Texto descritivo do evento | `"Início das Provas P1"` |
+| `titulo` | Sim | Nome curto do evento | `"Início das Provas P1"` |
 | `tipo` | Sim | `"letivo"`, `"prova"`, `"feriado"` ou `"evento"` | `"prova"` |
+| `descricao` | Não | Texto extra exibido no painel de detalhes ao clicar no dia | `"Avaliações presenciais das turmas de graduação."` |
 
-> **Dica:** É possível cadastrar mais de um evento na mesma data — basta adicionar outro objeto com o mesmo valor em `data`.
+> **Dica:** Você pode cadastrar múltiplos eventos na mesma data adicionando mais de um objeto com o mesmo valor em `data`.
+
+---
+
+## Como Usar uma Imagem de Banner no Topo
+
+O topo da página vem com o fundo em gradiente azul-marinho por padrão, mas já está preparado para receber uma imagem ocupando toda a largura da tela:
+
+1. Coloque sua imagem na pasta `imagens/` (recomendado: imagem horizontal larga, ex.: `1920x450px`, nomeada em minúsculas como `banner.jpg` ou `banner.webp`).
+2. Abra `style.css` e, dentro de `:root`, troque a variável `--banner-bg` descomentando uma das opções prontas:
+   ```css
+   /* Com leve escurecimento para garantir leitura do texto branco (recomendado): */
+   --banner-bg: linear-gradient(135deg, rgba(9, 25, 48, 0.62) 0%, rgba(15, 37, 71, 0.52) 100%), url("imagens/banner.jpg");
+
+   /* Ou imagem pura, sem escurecimento: */
+   --banner-bg: url("imagens/banner.jpg");
+   ```
+3. Envie a imagem junto com o restante do projeto ao fazer `git push` para o GitHub.
+
+> **Importante para o GitHub Pages:** mantenha sempre o caminho relativo `url("imagens/banner.jpg")` (**sem** barra `/` no início) e respeite exatamente maiúsculas/minúsculas do nome do arquivo (o GitHub Pages diferencia `Banner.JPG` de `banner.jpg`).
 
 ---
 
 ## Como Publicar no GitHub Pages
 
 1. Crie um repositório no GitHub (por exemplo, `calendario-academico`).
-2. Envie os arquivos do projeto para a branch principal (`main`):
+2. Envie os arquivos do projeto para a branch `main`:
    ```bash
    git init
    git add .
@@ -89,16 +110,15 @@ Para adicionar um novo evento, inclua um novo objeto no array seguindo o padrão
    git remote add origin https://github.com/SEU-USUARIO/calendario-academico.git
    git push -u origin main
    ```
-3. No repositório no GitHub, acesse **Settings** (Configurações) > **Pages** (no menu lateral esquerdo).
+3. No GitHub, acesse **Settings** > **Pages**.
 4. Em **Build and deployment**:
-   - **Source:** selecione `Deploy from a branch`.
-   - **Branch:** selecione `main` e a pasta `/ (root)`.
-5. Clique em **Save**.
-6. Aguarde cerca de 1 a 2 minutos e atualize a página: o link público do seu site aparecerá no topo da tela, no formato:
+   - **Source:** `Deploy from a branch`
+   - **Branch:** `main` e pasta `/ (root)`
+5. Clique em **Save** e aguarde cerca de 1 a 2 minutos. O site ficará publicado em:
    `https://SEU-USUARIO.github.io/calendario-academico/`
 
 ---
 
 ## Documentação do Código
 
-Para entender em detalhes como cada arquivo, estilo e função foi construído, acesse a documentação completa passo a passo em [`docs/DOCUMENTACAO.md`](docs/DOCUMENTACAO.md).
+Para entender em detalhes como cada arquivo, estilo e função foi construído, leia [`docs/DOCUMENTACAO.md`](docs/DOCUMENTACAO.md).
