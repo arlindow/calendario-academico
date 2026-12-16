@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendário Acadêmico</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="cal-header">
+      <div>
+        <h1>Calendário Acadêmico</h1>
+        <p class="subtitle">Datas letivas, avaliações e feriados</p>
+      </div>
+      <div class="nav-controls">
+        <button id="prev-month" aria-label="Mês anterior">&#10094;</button>
+        <h2 id="month-year"></h2>
+        <button id="next-month" aria-label="Próximo mês">&#10095;</button>
+        <button id="today-btn" class="btn-today">Hoje</button>
+      </div>
+    </header>
+
+    <div class="legend">
+      <span class="badge letivo">Início/Fim Letivo</span>
+      <span class="badge prova">Avaliações</span>
+      <span class="badge feriado">Feriado / Recesso</span>
+      <span class="badge evento">Evento Acadêmico</span>
+    </div>
+
+    <section class="calendar-wrapper">
+      <div class="weekdays">
+        <div>Dom</div>
+        <div>Seg</div>
+        <div>Ter</div>
+        <div>Qua</div>
+        <div>Qui</div>
+        <div>Sex</div>
+        <div>Sáb</div>
+      </div>
+      <div id="calendar-days" class="days-grid"></div>
+    </section>
+
+    <section class="events-panel">
+      <h3>Eventos neste mês</h3>
+      <ul id="month-events-list"></ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
