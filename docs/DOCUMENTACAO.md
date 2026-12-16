@@ -48,15 +48,15 @@ Navegador carrega index.html
 
 ### Passo 2.3 — Faixa de resumo rápido (`.summary-grid`, linhas 40–60)
 
-Contém 3 cartões (`<article class="summary-card">`):
+Contém 3 cartões:
 1. **Eventos no mês exibido:** `#summary-month-count` (número) e `#summary-month-label` (mês/categoria).
-2. **Próximo evento (`#next-event-card`):** card interativo com `tabindex="0"` e `role="button"` que exibe `#summary-next-title` e `#summary-next-meta`. Ao clicar (ou pressionar Enter/Espaço), leva o calendário diretamente para o mês e seleciona a data do próximo evento.
+2. **Próximo evento (`<button id="next-event-card">`):** botão nativo acessível que exibe `#summary-next-title` e `#summary-next-meta`. Ao clicar (ou acionar via teclado), leva o calendário diretamente para o mês e seleciona a data do próximo evento.
 3. **Distribuição no mês:** container `#summary-breakdown` preenchido com chips de contagem por categoria.
 
-### Passo 2.4 — Área de trabalho: Calendário (`.calendar-card`, linhas 63–118)
+### Passo 2.4 — Área de trabalho: Calendário (`.calendar-card`, linhas 63–122)
 
 - **Barra de ferramentas (`.cal-toolbar`):** botões `#prev-month` e `#next-month` com ícones SVG, título dinâmico `#month-year` e botão `#today-btn` ("Voltar para hoje").
-- **Barra de filtros (`.filter-bar`):** grupo de 5 botões `.filter-btn` com `data-filter` (`all`, `letivo`, `prova`, `feriado`, `evento`) e atributo `aria-pressed` para acessibilidade.
+- **Barra de filtros (`.filter-group` / `.filter-bar`):** agrupada semanticamente em `<fieldset class="filter-group">` com `<legend class="sr-only">` para leitores de tela, contendo os 5 botões `.filter-btn` com `data-filter` (`all`, `letivo`, `prova`, `feriado`, `evento`) e atributo `aria-pressed`.
 - **Grade (`.calendar-wrapper`):** cabeçalho fixo `.weekdays` (`Dom` a `Sáb`, destacando fins de semana com `.weekend`) e container `#calendar-days` (`role="grid"`).
 
 ### Passo 2.5 — Painel lateral (`.side-panel`, linhas 121–139)
@@ -71,7 +71,7 @@ Contém 3 cartões (`<article class="summary-card">`):
 ### Passo 3.1 — Tokens de design (`:root`)
 
 Organiza todas as variáveis do tema institucional:
-- **Identidade e banner:** tons de azul-marinho (`--navy-950` a `--navy-700`), dourado institucional (`--accent-gold`) e `--banner-bg`, que controla o fundo do topo (gradiente azul por padrão, com opções prontas comentadas para usar imagem via `url("imagens/banner.jpg")`, com ou sem camada escura de contraste).
+- **Identidade e banner:** tons de azul-marinho (`--navy-950` a `--navy-700`), dourado institucional (`--accent-gold`) e `--banner-bg`, que controla o fundo do topo (gradiente azul por padrão). Para usar uma imagem de banner, basta adicionar a classe `.portal-banner--image` (com camada escura de contraste) ou `.portal-banner--image-pure` (imagem pura) no `<header>` de `index.html`.
 - **Superfícies e texto:** fundo cinza-azulado claro (`--bg: #f1f5f9`), cartões brancos (`--surface`), grafite escuro para texto principal (`--text: #0f172a`) e secundário (`--text-secondary: #475569`).
 - **Categorias acadêmicas:** cada categoria possui 3 variáveis — cor sólida (`--cor-*`), fundo suave (`--cor-*-bg`) e texto de alto contraste (`--cor-*-text`) — garantindo ótima legibilidade tanto nas etiquetas da grade quanto nos chips e badges.
 
@@ -98,6 +98,7 @@ Organiza todas as variáveis do tema institucional:
    - Ativa rolagem horizontal suave **interna** na `.filter-bar` (`overflow-x: auto; flex-wrap: nowrap; width: 100%`) sem empurrar a grade do calendário para fora da tela.
    - Compacta `.day-cell` para `54px` de altura e transforma `.event-pill` dentro de `.events-dots` em **bolinhas coloridas de `7x7px`** (`overflow: hidden`) lado a lado, mantendo as 7 colunas totalmente visíveis.
 3. **`@media (max-width: 380px)` (Telas muito estreitas):** reduz levemente os paddings externos e ajusta `.day-cell` (`48px`) e `.day-number` (`22px`) para garantir encaixe confortável mesmo em celulares compactos.
+4. **Acessibilidade de movimento (`@media (prefers-reduced-motion: no-preference)`):** animações de `transform` em `.summary-card-interactive` e `.btn-today` só são aplicadas quando o usuário não tem redução de movimento ativada no sistema operacional.
 
 ---
 
@@ -136,8 +137,9 @@ Organiza todas as variáveis do tema institucional:
 4. **`renderMonthEventsList(year, month)`:**
    - Filtra eventos cujo prefixo coincide com `"YYYY-MM"` e ordena por data (`localeCompare`).
    - Constrói cada item como um `<button class="month-event-btn">` clicável com miniatura de data (`16 / DEZ`), título e categoria. Ao clicar, atualiza `selectedDateStr` e sincroniza o destaque na grade e no painel de detalhes.
-5. **`renderCalendar(date)`:**
-   - Limpa `#calendar-days`, gera as células vazias antes do dia 1, renderiza cada dia do mês como `<button class="day-cell">` acessível (com `aria-label` descritivo, `.weekend-cell`, `.today`, `.selected` e `.events-dots`) e adiciona células vazias finais (`trailingEmpty`) para sempre fechar a última linha da grade com 7 colunas completas.
+5. **`renderCalendar(date)` e funções auxiliares (`createEmptyCell`, `getEventCountLabel`, `createDayEventsContainer`, `createDayCell`):**
+   - Limpa `#calendar-days`, gera as células vazias iniciais com `createEmptyCell()`, delega a montagem de cada dia acessível (classes `.weekend-cell`, `.today`, `.selected`, `aria-label` e `.events-dots`) para `createDayCell()` e fecha a última linha da grade com 7 colunas completas.
+   - Essa divisão mantém baixa complexidade cognitiva e código fácil de manter.
    - Ao final, chama `renderSummary`, `renderSelectedDayPanel` e `renderMonthEventsList` para manter toda a página sincronizada.
 
 > **Segurança na renderização:** todos os títulos e textos são inseridos via `textContent` (em vez de interpolação direta em `innerHTML`), prevenindo interpretação acidental de HTML/XSS caso algum título contenha caracteres especiais.
