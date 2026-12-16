@@ -83,15 +83,16 @@ const eventosAcademicos = [
 
 O topo da página vem com o fundo em gradiente azul-marinho por padrão, mas já está preparado para receber uma imagem ocupando toda a largura da tela:
 
-1. Coloque sua imagem na pasta `imagens/` (recomendado: imagem horizontal larga, ex.: `1920x450px`, nomeada em minúsculas como `banner.jpg` ou `banner.webp`).
-2. Abra `style.css` e, dentro de `:root`, troque a variável `--banner-bg` descomentando uma das opções prontas:
-   ```css
-   /* Com leve escurecimento para garantir leitura do texto branco (recomendado): */
-   --banner-bg: linear-gradient(135deg, rgba(9, 25, 48, 0.62) 0%, rgba(15, 37, 71, 0.52) 100%), url("imagens/banner.jpg");
+1. Coloque sua imagem na pasta `imagens/` com o nome `banner.jpg` (recomendado: imagem horizontal larga, ex.: `1920x450px`, sempre em minúsculas).
+2. Abra `index.html` e adicione uma das classes prontas na tag `<header>`:
+   ```html
+   <!-- Recomendado — imagem com leve escurecimento para manter o texto branco legível: -->
+   <header class="portal-banner portal-banner--image">
 
-   /* Ou imagem pura, sem escurecimento: */
-   --banner-bg: url("imagens/banner.jpg");
+   <!-- Ou imagem pura, sem escurecimento: -->
+   <header class="portal-banner portal-banner--image-pure">
    ```
+   *(Se quiser usar outra extensão, como `.png` ou `.webp`, basta atualizar o nome do arquivo nas classes `.portal-banner--image` / `.portal-banner--image-pure` em `style.css`.)*
 3. Envie a imagem junto com o restante do projeto ao fazer `git push` para o GitHub.
 
 > **Importante para o GitHub Pages:** mantenha sempre o caminho relativo `url("imagens/banner.jpg")` (**sem** barra `/` no início) e respeite exatamente maiúsculas/minúsculas do nome do arquivo (o GitHub Pages diferencia `Banner.JPG` de `banner.jpg`).

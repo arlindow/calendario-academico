@@ -136,19 +136,19 @@ function renderSummary(year, month) {
     });
     summaryNextTitleEl.textContent = nextEventData.titulo;
     summaryNextMetaEl.textContent = `${formattedDate} (${formatRelativeDays(nextEventData.data)}) • Clique para ver`;
-    nextEventCardEl.setAttribute("aria-disabled", "false");
+    nextEventCardEl.disabled = false;
   } else {
     nextEventData = null;
     summaryNextTitleEl.textContent = "Nenhum evento futuro";
     summaryNextMetaEl.textContent = "Todos os eventos cadastrados já ocorreram";
-    nextEventCardEl.setAttribute("aria-disabled", "true");
+    nextEventCardEl.disabled = true;
   }
 
   // Distribuição por categoria no mês exibido
   summaryBreakdownEl.innerHTML = "";
   const counts = { letivo: 0, prova: 0, feriado: 0, evento: 0 };
   allMonthEvents.forEach((ev) => {
-    if (Object.prototype.hasOwnProperty.call(counts, ev.tipo)) {
+    if (Object.hasOwn(counts, ev.tipo)) {
       counts[ev.tipo] += 1;
     }
   });
@@ -299,6 +299,73 @@ function renderMonthEventsList(year, month) {
   });
 }
 
+function createEmptyCell() {
+  const emptyCell = document.createElement("div");
+  emptyCell.classList.add("day-cell", "empty");
+  emptyCell.setAttribute("aria-hidden", "true");
+  return emptyCell;
+}
+
+function getEventCountLabel(count) {
+  if (count === 0) return "sem eventos";
+  if (count === 1) return "1 evento";
+  return `${count} eventos`;
+}
+
+function createDayEventsContainer(dayEvents) {
+  const dotsContainer = document.createElement("div");
+  dotsContainer.className = "events-dots";
+
+  dayEvents.forEach((ev) => {
+    const pill = document.createElement("div");
+    pill.classList.add("event-pill", ev.tipo);
+    pill.textContent = ev.titulo;
+    pill.title = ev.titulo;
+    dotsContainer.appendChild(pill);
+  });
+
+  return dotsContainer;
+}
+
+function createDayCell({ year, month, day, monthName, todayKey, dayEvents }) {
+  const dateStr = formatDateKey(year, month, day);
+  const dayOfWeek = new Date(year, month, day).getDay();
+  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+  const isSelected = dateStr === selectedDateStr;
+
+  const cell = document.createElement("button");
+  cell.type = "button";
+  cell.classList.add("day-cell");
+  cell.dataset.date = dateStr;
+
+  if (isWeekend) cell.classList.add("weekend-cell");
+  if (dateStr === todayKey) cell.classList.add("today");
+  if (isSelected) cell.classList.add("selected");
+
+  cell.setAttribute("aria-pressed", String(isSelected));
+  cell.setAttribute("aria-label", `Dia ${day} de ${monthName}, ${getEventCountLabel(dayEvents.length)}`);
+
+  const topRow = document.createElement("div");
+  topRow.className = "day-cell-top";
+
+  const dayNumber = document.createElement("span");
+  dayNumber.className = "day-number";
+  dayNumber.textContent = String(day);
+  topRow.appendChild(dayNumber);
+  cell.appendChild(topRow);
+
+  if (dayEvents.length > 0) {
+    cell.appendChild(createDayEventsContainer(dayEvents));
+  }
+
+  cell.addEventListener("click", () => {
+    selectedDateStr = dateStr;
+    renderCalendar(currentDate);
+  });
+
+  return cell;
+}
+
 function renderCalendar(date) {
   const year = date.getFullYear();
   const month = date.getMonth();
@@ -315,73 +382,14 @@ function renderCalendar(date) {
 
   // Células vazias antes do dia 1
   for (let i = 0; i < firstDayIndex; i++) {
-    const emptyCell = document.createElement("div");
-    emptyCell.classList.add("day-cell", "empty");
-    emptyCell.setAttribute("aria-hidden", "true");
-    daysGridEl.appendChild(emptyCell);
+    daysGridEl.appendChild(createEmptyCell());
   }
 
   // Preenche os dias do mês
   for (let day = 1; day <= totalDays; day++) {
     const dateStr = formatDateKey(year, month, day);
-    const dayOfWeek = new Date(year, month, day).getDay();
     const dayEvents = filteredEvents.filter((ev) => ev.data === dateStr);
-
-    const cell = document.createElement("button");
-    cell.type = "button";
-    cell.classList.add("day-cell");
-    cell.dataset.date = dateStr;
-
-    if (dayOfWeek === 0 || dayOfWeek === 6) {
-      cell.classList.add("weekend-cell");
-    }
-    if (dateStr === todayKey) {
-      cell.classList.add("today");
-    }
-    if (dateStr === selectedDateStr) {
-      cell.classList.add("selected");
-      cell.setAttribute("aria-pressed", "true");
-    } else {
-      cell.setAttribute("aria-pressed", "false");
-    }
-
-    const eventCountText =
-      dayEvents.length === 0
-        ? "sem eventos"
-        : dayEvents.length === 1
-          ? "1 evento"
-          : `${dayEvents.length} eventos`;
-    cell.setAttribute("aria-label", `Dia ${day} de ${monthName}, ${eventCountText}`);
-
-    const topRow = document.createElement("div");
-    topRow.className = "day-cell-top";
-
-    const dayNumber = document.createElement("span");
-    dayNumber.className = "day-number";
-    dayNumber.textContent = String(day);
-    topRow.appendChild(dayNumber);
-    cell.appendChild(topRow);
-
-    if (dayEvents.length > 0) {
-      const dotsContainer = document.createElement("div");
-      dotsContainer.className = "events-dots";
-
-      dayEvents.forEach((ev) => {
-        const pill = document.createElement("div");
-        pill.classList.add("event-pill", ev.tipo);
-        pill.textContent = ev.titulo;
-        pill.title = ev.titulo;
-        dotsContainer.appendChild(pill);
-      });
-
-      cell.appendChild(dotsContainer);
-    }
-
-    cell.addEventListener("click", () => {
-      selectedDateStr = dateStr;
-      renderCalendar(currentDate);
-    });
-
+    const cell = createDayCell({ year, month, day, monthName, todayKey, dayEvents });
     daysGridEl.appendChild(cell);
   }
 
@@ -389,10 +397,7 @@ function renderCalendar(date) {
   const totalRendered = firstDayIndex + totalDays;
   const trailingEmpty = (7 - (totalRendered % 7)) % 7;
   for (let i = 0; i < trailingEmpty; i++) {
-    const emptyCell = document.createElement("div");
-    emptyCell.classList.add("day-cell", "empty");
-    emptyCell.setAttribute("aria-hidden", "true");
-    daysGridEl.appendChild(emptyCell);
+    daysGridEl.appendChild(createEmptyCell());
   }
 
   renderSummary(year, month);
@@ -426,7 +431,7 @@ filterButtons.forEach((btn) => {
   });
 });
 
-// Clique ou tecla Enter/Espaço no card "Próximo evento" leva direto à data
+// Clique no card "Próximo evento" leva direto à data (suporte a teclado nativo via <button>)
 function jumpToNextEvent() {
   if (!nextEventData) return;
   const target = parseDateKey(nextEventData.data);
@@ -441,12 +446,6 @@ function jumpToNextEvent() {
 }
 
 nextEventCardEl.addEventListener("click", jumpToNextEvent);
-nextEventCardEl.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" || event.key === " ") {
-    event.preventDefault();
-    jumpToNextEvent();
-  }
-});
 
 // Inicialização
 renderTodayHeader();

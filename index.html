@@ -46,11 +46,11 @@
         </div>
       </article>
 
-      <article class="summary-card summary-card-interactive" id="next-event-card" tabindex="0" role="button" aria-label="Ir para o próximo evento acadêmico">
+      <button type="button" class="summary-card summary-card-interactive" id="next-event-card" aria-label="Ir para o próximo evento acadêmico">
         <span class="summary-label">Próximo evento</span>
         <strong id="summary-next-title" class="summary-highlight">Nenhum evento futuro</strong>
         <span id="summary-next-meta" class="summary-meta">--</span>
-      </article>
+      </button>
 
       <article class="summary-card">
         <span class="summary-label">Distribuição no mês</span>
@@ -80,28 +80,31 @@
         </div>
 
         <!-- Filtros clicáveis por categoria -->
-        <div class="filter-bar" role="group" aria-label="Filtrar eventos por categoria">
-          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
-            <span class="filter-dot all"></span>
-            Todos
-          </button>
-          <button type="button" class="filter-btn" data-filter="letivo" aria-pressed="false">
-            <span class="filter-dot letivo"></span>
-            Início/Fim Letivo
-          </button>
-          <button type="button" class="filter-btn" data-filter="prova" aria-pressed="false">
-            <span class="filter-dot prova"></span>
-            Avaliações
-          </button>
-          <button type="button" class="filter-btn" data-filter="feriado" aria-pressed="false">
-            <span class="filter-dot feriado"></span>
-            Feriado / Recesso
-          </button>
-          <button type="button" class="filter-btn" data-filter="evento" aria-pressed="false">
-            <span class="filter-dot evento"></span>
-            Evento Acadêmico
-          </button>
-        </div>
+        <fieldset class="filter-group">
+          <legend class="sr-only">Filtrar eventos por categoria</legend>
+          <div class="filter-bar">
+            <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
+              <span class="filter-dot all"></span>
+              Todos
+            </button>
+            <button type="button" class="filter-btn" data-filter="letivo" aria-pressed="false">
+              <span class="filter-dot letivo"></span>
+              Início/Fim Letivo
+            </button>
+            <button type="button" class="filter-btn" data-filter="prova" aria-pressed="false">
+              <span class="filter-dot prova"></span>
+              Avaliações
+            </button>
+            <button type="button" class="filter-btn" data-filter="feriado" aria-pressed="false">
+              <span class="filter-dot feriado"></span>
+              Feriado / Recesso
+            </button>
+            <button type="button" class="filter-btn" data-filter="evento" aria-pressed="false">
+              <span class="filter-dot evento"></span>
+              Evento Acadêmico
+            </button>
+          </div>
+        </fieldset>
 
         <div class="calendar-wrapper">
           <div class="weekdays" aria-hidden="true">
